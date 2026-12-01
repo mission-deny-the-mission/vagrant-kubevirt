@@ -48,10 +48,20 @@ module VagrantPlugins
       end
 
       def apply(objects, namespaced: true)
-        docs = Array(objects).map { |o| JSON.generate(o) }
-        kubectl(["apply", "-f", "-"], namespaced: namespaced,
-                stdin: JSON.generate("apiVersion" => "v1", "kind" => "List", "items" => Array(objects)))
-        docs.size
+        payload = JSON.generate("apiVersion" => "v1", "kind" => "List", "items" => Array(objects))
+        # Machines come up in parallel and share lab networks, so two can apply the same object
+        # at once; kubectl apply's get-then-create then fails the loser with AlreadyExists.
+        # Re-applying is the fix: the object exists now, so the retry patches it.
+        attempts = 0
+        begin
+          attempts += 1
+          kubectl(["apply", "-f", "-"], namespaced: namespaced, stdin: payload)
+        rescue Errors::KubectlError => e
+          raise unless attempts < 4 && e.message.include?("AlreadyExists")
+          sleep(rand * 2)
+          retry
+        end
+        Array(objects).size
       end
 
       def create(object, namespaced: true)
