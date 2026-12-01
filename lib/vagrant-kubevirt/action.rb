@@ -20,6 +20,7 @@ module VagrantPlugins
       autoload :ReadState, action_root.join("read_state")
       autoload :SetupNetworks, action_root.join("setup_networks")
       autoload :CleanupNetworks, action_root.join("setup_networks")
+      autoload :ConfigureNetworks, action_root.join("configure_networks")
 
       def self.action_read_state
         Vagrant::Action::Builder.new.tap do |b|
@@ -64,6 +65,7 @@ module VagrantPlugins
           b.use MarkReady
           b.use Provision
           b.use SetHostname
+          b.use ConfigureNetworks
           b.use SyncedFolderCleanup
           b.use SyncedFolders
         end

@@ -114,7 +114,7 @@ module VagrantPlugins
       # (virtctl port-forward --stdio). Nothing is exposed: no Service, no NodePort.
       def ssh_proxy_command(vm_name, port = 22)
         cmd = [tool_path(@config.virtctl, "virtctl")] + global_args +
-              ["port-forward", "--stdio=true", "vmi/#{vm_name}.#{@namespace}", port.to_s]
+              ["port-forward", "--stdio=true", "vmi/#{vm_name}/#{@namespace}", port.to_s]
         cmd.map { |a| Shellwords.escape(a) }.join(" ")
       end
 

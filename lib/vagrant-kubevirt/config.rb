@@ -27,7 +27,7 @@ module VagrantPlugins
       attr_accessor :placement, :group, :cloud_init
 
       # Lab networks
-      attr_accessor :network_backend, :check_network_ranges, :network_labels
+      attr_accessor :network_backend, :check_network_ranges, :network_labels, :configure_networks
 
       # Timeouts (seconds)
       attr_accessor :running_timeout, :network_timeout, :delete_timeout
@@ -65,6 +65,7 @@ module VagrantPlugins
         @network_backend = UNSET_VALUE
         @check_network_ranges = UNSET_VALUE
         @network_labels = UNSET_VALUE
+        @configure_networks = UNSET_VALUE
 
         @running_timeout = UNSET_VALUE
         @network_timeout = UNSET_VALUE
@@ -105,6 +106,7 @@ module VagrantPlugins
         @network_backend = "auto" if @network_backend == UNSET_VALUE
         @check_network_ranges = true if @check_network_ranges == UNSET_VALUE
         @network_labels = {} if @network_labels == UNSET_VALUE
+        @configure_networks = true if @configure_networks == UNSET_VALUE
 
         @running_timeout = 1800 if @running_timeout == UNSET_VALUE
         @network_timeout = 120 if @network_timeout == UNSET_VALUE
