@@ -7,32 +7,28 @@ module VagrantPlugins
         error_namespace("vagrant_kubevirt.errors")
       end
 
-      class FogError < VagrantKubevirtError
-        error_key(:fog_error)
+      class KubectlError < VagrantKubevirtError
+        error_key(:kubectl_error)
       end
 
-      class NoVMError < VagrantKubevirtError
-        error_key(:no_vm_error)
+      class ToolMissing < VagrantKubevirtError
+        error_key(:tool_missing)
       end
 
-      class StartVMError < VagrantKubevirtError
-        error_key(:start_vm_error)
+      class NetworkConfigError < VagrantKubevirtError
+        error_key(:network_config)
       end
 
-      class StopVMError < VagrantKubevirtError
-        error_key(:stop_vm_error)
+      class NetworkConflict < VagrantKubevirtError
+        error_key(:network_conflict)
       end
 
-      class VMReadyTimeout < VagrantKubevirtError
-        error_key(:vm_ready_timeout)
+      class WaitTimeout < VagrantKubevirtError
+        error_key(:wait_timeout)
       end
 
-      class NoNodeError < VagrantKubevirtError
-        error_key(:no_node_error)
-      end
-
-      class NoServiceError < VagrantKubevirtError
-        error_key(:no_service_error)
+      class VmFailed < VagrantKubevirtError
+        error_key(:vm_failed)
       end
     end
   end

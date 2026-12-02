@@ -2,25 +2,22 @@ $:.unshift File.expand_path("../lib", __FILE__)
 require "vagrant-kubevirt/version"
 
 Gem::Specification.new do |gem|
-  # Dynamically create the authors information {name => e-mail}
-  authors_hash = Hash[`git log --no-merges --reverse --format='%an,%ae'`.split("\n").uniq.collect {|i| i.split(",")}]
-
-  gem.authors       = authors_hash.keys
-  gem.email         = authors_hash.values
-  gem.description   = %q{Vagrant provider for KubeVirt.}
+  gem.authors       = ["Piotr Kliczewski", "Harry Hall"]
+  gem.description   = %q{Vagrant provider for KubeVirt: VMs cloned from PVCs or booted from container
+                         disks, SSH over virtctl (no Service or NodePort per VM), and Kube-OVN lab
+                         networks created and removed with the machines that use them.}
   gem.summary       = %q{Vagrant provider for KubeVirt.}
-  gem.homepage      = "https://github.com/pkliczewski/vagrant-kubevirt"
+  gem.homepage      = "https://github.com/mission-deny-the-mission/vagrant-kubevirt"
   gem.license       = "Apache-2.0"
-  gem.files         = `git ls-files`.split($\)
-  gem.executables   = gem.files.grep(%r{^bin/}).map{ |f| File.basename(f) }
-  gem.test_files    = `git ls-files -- spec/*`.split("\n")
+  gem.files         = Dir["lib/**/*.rb", "locales/*.yml", "README.md", "LICENSE", "CHANGELOG.md"]
   gem.name          = "vagrant-kubevirt"
   gem.require_paths = ["lib"]
   gem.version       = VagrantPlugins::Kubevirt::VERSION
+  gem.required_ruby_version = ">= 3.0"
 
-  gem.add_runtime_dependency "fog-kubevirt", "~> 1.3.0"
-  gem.add_runtime_dependency "iniparse", "~> 1.4", ">= 1.4.2"
-
+  # No runtime gems: the provider drives the cluster through the kubectl and virtctl binaries
+  # (the tools an operator already has), so it uses the kubeconfig's own auth plugins and adds
+  # nothing to Vagrant's embedded Ruby.
   gem.add_development_dependency "rspec", "~> 3.4"
-  gem.add_development_dependency "rake"
+  gem.add_development_dependency "rake", "~> 13.0"
 end

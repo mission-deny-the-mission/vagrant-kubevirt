@@ -1,69 +1,84 @@
 en:
   vagrant_kubevirt:
-    creating_vm: |-
-      Creating VM with the following settings...
-    already_status: |-
-      The VM is already %{status}.
-    error_recovering: |-
-      An error occured. Recovering..
-    starting_vm: |-
-      Starting the VM...
-    wait_for_state: |-
-      Waiting for VM to reach state %{state}
-    not_created: |-
-      Virtual machine is not created. Please run `vagrant up` first.
-    action_failed: |-
-      %{action} failed.
-    stopping: |-
-      Stopping the VM...
-    destroy_vm: |-
-      Removing the VM...
-    vm_not_found: |-
-      The VM not found or terminated, assuming it got destroyed.
-    vm_exists: |-
-      The VM is already created
-    not_running: |-
-      The VM is not running
-    wait_for_boot: |-
-      Waiting for VM to boot
-
-    config:
-      kubevirt_info_required: |-
-        One or more of the needed Kubevirt connection details are missing.
-      image_info_required: |-
-        Either template, pvc or image details are required.
-
     states:
       short_not_created: |-
         not created
       long_not_created: |-
-        The virtual machine is not created. Run `vagrant up` to create it.
+        The VirtualMachine does not exist in the cluster. Run `vagrant up` to create it.
       short_running: |-
         running
       long_running: |-
-        The virtual machine is running. To stop this machine, you can run
-        `vagrant halt`. To destroy the machine, you can run `vagrant destroy`.
+        The VirtualMachine is running. Use `vagrant ssh` to reach it (over virtctl).
       short_stopped: |-
         stopped
       long_stopped: |-
-        The virtual machine is stopped. Run `vagrant up` to start it.
+        The VirtualMachine exists but is halted (runStrategy Halted). `vagrant up` starts it.
+      short_starting: |-
+        starting
+      long_starting: |-
+        The VirtualMachine is starting (disk import, scheduling or boot).
+      short_stopping: |-
+        stopping
+      long_stopping: |-
+        The VirtualMachine is stopping.
+      short_terminating: |-
+        terminating
+      long_terminating: |-
+        The VirtualMachine is being deleted.
+      short_error: |-
+        error
+      long_error: |-
+        The VirtualMachine reports an error state: %{detail}
+
+    creating_networks: |-
+      Creating lab network %{network} (%{cidr}) ...
+    network_exists: |-
+      Lab network %{network} already exists (%{cidr}).
+    networks_ready: |-
+      Lab network(s) ready: %{networks}
+    deleting_network: |-
+      Deleting lab network %{network} (no other machine uses it) ...
+    network_in_use: |-
+      Keeping lab network %{network}: still used by %{users}.
+    creating_vm: |-
+      Creating VirtualMachine %{name} in namespace %{namespace} ...
+    vm_created: |-
+      VirtualMachine %{name} created.
+    starting_vm: |-
+      Starting VirtualMachine %{name} ...
+    waiting_for_vmi: |-
+      Waiting for the VirtualMachineInstance to run (disk clone, scheduling, boot) ...
+    vmi_running: |-
+      VirtualMachineInstance running on node %{node}.
+    stopping_vm: |-
+      Halting VirtualMachine %{name} ...
+    destroying_vm: |-
+      Deleting VirtualMachine %{name} (and its cloned disks) ...
+    marked_ready: |-
+      Marked %{name} as provisioned (%{labels}).
+    already_running: |-
+      VirtualMachine is already running.
+    not_created: |-
+      VirtualMachine is not created. Run `vagrant up` first.
+    not_running: |-
+      VirtualMachine is not running.
 
     errors:
-      fog_error: |-
-        There was an error talking to Kubevirt. The error message is shown
-        below:
+      kubectl_error: |-
+        %{tool} failed (exit %{status}) running: %{command}
 
+        %{stderr}
+      tool_missing: |-
+        The %{tool} binary was not found (looked for '%{path}'). Install it, put it on PATH,
+        or set kubevirt.%{tool} in the Vagrantfile.
+      network_config: |-
+        Network configuration error on machine '%{machine}': %{message}
+      network_conflict: |-
+        Lab network %{network} already exists in the cluster with a different shape:
         %{message}
-      no_vm_error: |-
-        No VM %{vm_name} found.
-      start_vm_error: |-
-        Unable to start VM: %{message}
-      stop_vm_error: |-
-        Unable to stop VM: %{message}
-      vm_ready_timeout: |-
-        The VM never became "ready" in AWS. The timeout currently
-        set waiting for the vm to become ready is %{timeout} seconds.
-      no_node_error: |-
-        The VM is not running on a node.
-      no_service_error: |-
-        No service configured for VM: %{name}
+        Pick another kubevirt__network_name, or delete the existing network first.
+      wait_timeout: |-
+        Timed out after %{timeout}s waiting for %{what}.
+        %{detail}
+      vm_failed: |-
+        VirtualMachine %{name} did not start: %{detail}

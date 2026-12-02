@@ -1,72 +1,37 @@
 begin
   require "vagrant"
 rescue LoadError
-  raise "The Vagrant Kubevirt plugin must be run within Vagrant."
+  raise "The Vagrant KubeVirt plugin must be run within Vagrant."
 end
 
-# This is a sanity check to make sure no one is attempting to install
-# this into an early Vagrant version.
-if Vagrant::VERSION < "1.2.0"
-  raise "The Vagrant Kubevirt plugin is only compatible with Vagrant 1.2+"
+if Vagrant::VERSION < "2.2.0"
+  raise "The Vagrant KubeVirt plugin is only compatible with Vagrant 2.2+"
 end
 
 module VagrantPlugins
   module Kubevirt
-    class Plugin < Vagrant.plugin('2')
-      name "Kubevirt"
+    class Plugin < Vagrant.plugin("2")
+      name "kubevirt"
       description <<-DESC
-      This plugin installs a provider that allows Vagrant to manage
-      Kubevirt machines.
+      Vagrant provider for KubeVirt virtual machines, with Kube-OVN lab networks.
       DESC
 
-      config(:kubevirt, :provider) do
+      config("kubevirt", :provider) do
         require_relative "config"
         Config
       end
 
-      provider(:kubevirt, parallel: true) do
-        # Setup logging and i18n
-        setup_logging
+      # box_optional: the machine's disk comes from the cluster (a PVC to clone or a
+      # container disk), not from a box, so a Vagrantfile needs no config.vm.box.
+      provider("kubevirt", parallel: true, box_optional: true) do
         setup_i18n
-
-        # Return the provider
         require_relative "provider"
         Provider
       end
 
-      # This initializes the internationalization strings.
       def self.setup_i18n
         I18n.load_path << File.expand_path("locales/en.yml", Kubevirt.source_root)
         I18n.reload!
-      end
-
-      # This sets up our log level to be whatever VAGRANT_LOG is.
-      def self.setup_logging
-        require "log4r"
-
-        level = nil
-        begin
-          level = Log4r.const_get(ENV["VAGRANT_LOG"].upcase)
-        rescue NameError
-          # This means that the logging constant wasn't found,
-          # which is fine. We just keep `level` as `nil`. But
-          # we tell the user.
-          level = nil
-        end
-
-        # Some constants, such as "true" resolve to booleans, so the
-        # above error checking doesn't catch it. This will check to make
-        # sure that the log level is an integer, as Log4r requires.
-        level = nil if !level.is_a?(Integer)
-
-        # Set the logging level on all "vagrant" namespaced
-        # logs as long as we have a valid level.
-        if level
-          logger = Log4r::Logger.new("vagrant_kubevirt")
-          logger.outputters = Log4r::Outputter.stderr
-          logger.level = level
-          logger = nil
-        end
       end
     end
   end
