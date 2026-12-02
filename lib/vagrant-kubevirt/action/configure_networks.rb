@@ -24,6 +24,12 @@ module VagrantPlugins
             { interface: index + 1, type: :static, ip: net[:ip],
               netmask: IPAddr.new("255.255.255.255").mask(net[:cidr].split("/").last.to_i).to_s }
           end.compact
+          # Images that run DHCP on every NIC (NetworkManager, e.g. Kali) already have the
+          # pinned address from KubeVirt's DHCP; reconfiguring those makes ifup fail with
+          # "Address already assigned", so only the NICs that lack their address are set.
+          networks.reject! do |n|
+            machine.communicate.test("ip -4 -o addr show | grep -q ' inet #{n[:ip]}/'")
+          end
           return if networks.empty?
 
           env[:ui].info(I18n.t("vagrant.actions.vm.network.configuring"))
