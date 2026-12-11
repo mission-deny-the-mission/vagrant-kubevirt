@@ -108,7 +108,8 @@ All settings go in `config.vm.provider :kubevirt do |kv| ... end`.
 | `vm_name` | `<project dir>-<machine>` | a DNS-1123 label |
 | `cpus` | `1` | |
 | `memory` | `512` | MiB |
-| `machine_type` | `q35` | |
+| `architecture` | the cluster's default | guest CPU architecture, `amd64` or `arm64`. KubeVirt schedules the VM onto nodes of that architecture (`kubernetes.io/arch`); an `arm64` guest boots UEFI (Secure Boot off) on the `virt` machine type |
+| `machine_type` | `q35` (`virt` for `arm64`) | |
 | `tablet` | `true` | a USB tablet, for a usable VNC pointer |
 | `clone_pvc`, `clone_namespace` | -, `namespace` | root disk: a clone of this PVC. Set exactly one of `clone_pvc`, `pvc`, `container_disk` |
 | `pvc` | - | root disk: this PVC, attached as-is and never deleted |
@@ -123,6 +124,8 @@ All settings go in `config.vm.provider :kubevirt do |kv| ... end`.
 | `ready_labels` | - | added to the pod template once provisioned. They also go on the running pod if the account may patch pods; otherwise they apply from the next boot |
 | `placement` | none | `spread` (topology spread, `ScheduleAnyway`), `compact` (required pod affinity: all on one node), or a node name |
 | `group` | the VM name | the machines `spread` and `compact` consider together |
+| `node_selector` | - | node labels the VM's node must carry, e.g. `{ "node-role.example/lab" => "true" }` |
+| `tolerations` | - | Kubernetes tolerations, e.g. `[{ key: "example.com/gpu", operator: "Exists", effect: "NoSchedule" }]` for nodes kept for other work by a taint |
 
 Start and stop set the VM's `runStrategy` (`Always` / `Halted`).
 

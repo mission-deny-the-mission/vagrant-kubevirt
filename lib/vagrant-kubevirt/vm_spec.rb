@@ -97,6 +97,8 @@ module VagrantPlugins
         spec = {
           "domain" => {
             "machine" => { "type" => @config.machine_type },
+            # arm64 has no BIOS boot: UEFI, without Secure Boot (which needs feature gates there)
+            "firmware" => (arm64? ? { "bootloader" => { "efi" => { "secureBoot" => false } } } : nil),
             "cpu" => { "cores" => @config.cpus.to_i },
             "memory" => { "guest" => "#{@config.memory.to_i}Mi" },
             "devices" => devices
@@ -104,6 +106,9 @@ module VagrantPlugins
           "networks" => [{ "name" => "default", "pod" => {} }] + @networks.networks,
           "volumes" => [root_volume] + cloud_init_volume
         }
+        spec["domain"].delete("firmware") if spec["domain"]["firmware"].nil?
+        # KubeVirt pins the launcher pod to nodes labelled kubernetes.io/arch=<architecture>
+        spec["architecture"] = @config.architecture if @config.architecture
         if @config.dns_policy
           spec["dnsPolicy"] = @config.dns_policy
           dns = {}
@@ -112,7 +117,15 @@ module VagrantPlugins
           spec["dnsConfig"] = dns unless dns.empty?
         end
         spec.merge!(placement)
+        unless @config.node_selector.empty?
+          spec["nodeSelector"] = (spec["nodeSelector"] || {}).merge(stringify(@config.node_selector))
+        end
+        spec["tolerations"] = @config.tolerations.map { |t| stringify_keys(t) } unless @config.tolerations.empty?
         spec
+      end
+
+      def arm64?
+        @config.architecture.to_s == "arm64"
       end
 
       def devices
@@ -149,6 +162,11 @@ module VagrantPlugins
         else
           { "nodeSelector" => { "kubernetes.io/hostname" => @config.placement.to_s } }
         end
+      end
+
+      # Kubernetes field names as strings; values kept as given (tolerationSeconds is a number)
+      def stringify_keys(hash)
+        hash.each_with_object({}) { |(k, v), out| out[k.to_s] = v }
       end
 
       def stringify(hash)
